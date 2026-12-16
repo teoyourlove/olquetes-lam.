@@ -18,6 +18,9 @@
       --border: #dfe3e8;
       --whatsapp: #1ebe5d;
       --whatsapp-hover: #18a34e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
       --radius: 12px;
     }
 
@@ -219,6 +222,35 @@
       color: var(--muted);
     }
 
+    /* Notice Boxes */
+    .notice-warning {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      margin-top: 1rem;
+      line-height: 1.45;
+    }
+
+    .notice-warning strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      font-size: 0.92rem;
+    }
+
+    .discount-hint {
+      grid-column: 1 / -1;
+      font-size: 0.86rem;
+      color: #1e40af;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
     /* Form */
     .form-card {
       margin-bottom: 1.5rem;
@@ -312,9 +344,14 @@
     }
 
     .price-box-value {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: var(--dark);
+    }
+
+    .price-box-value.discount-active {
+      font-size: 1.1rem;
+      color: #1e40af;
     }
 
     .form-note {
@@ -444,8 +481,12 @@
 
             <div class="form-group">
               <label for="cantidad">Cantidad *</label>
-              <input type="number" id="cantidad" min="1" max="20" value="1" required>
+              <input type="number" id="cantidad" min="1" max="50" value="1" required>
             </div>
+          </div>
+
+          <div class="discount-hint">
+            💡 <strong>Descuento por cantidad:</strong> A partir de <strong>3 volquetes o más</strong> realizamos precios especiales. Indicá la cantidad y consultá tu descuento por privado.
           </div>
 
           <div class="price-box" id="priceBox">
@@ -475,6 +516,13 @@
             <label for="detalle">Detalle adicional (fecha estimada o aclaraciones)</label>
             <textarea id="detalle" placeholder="Ej: Necesito entrega para el jueves por la mañana..."></textarea>
           </div>
+
+          <div class="form-group full">
+            <div class="notice-warning">
+              <strong>⚠️ Materiales no admitidos en los volquetes:</strong>
+              Por normativas de disposición y seguridad, está prohibido cargar <strong>autopartes, neumáticos, membrana y residuos domiciliarios</strong>.
+            </div>
+          </div>
         </div>
 
         <button type="submit" class="btn btn-whatsapp">
@@ -498,7 +546,7 @@
       </section>
 
       <section class="card">
-        <h2>Qué hacemos</h2>
+        <h2>Qué hacemos y condiciones</h2>
         <ul class="service-list">
           <li>
             Alquiler de volquetes (Obra, Pileta, Countries y Zona)
@@ -510,9 +558,13 @@
           </li>
           <li>
             Limpieza de terrenos, galpones y podas
-            <span>Contenedores para retiro de tierra, escombros, ramas y residuos voluminosos.</span>
+            <span>Contenedores para retiro de tierra, escombros, ramas y restos de obra.</span>
           </li>
         </ul>
+        <div class="notice-warning">
+          <strong>Importante — Carga no permitida:</strong>
+          No se admiten autopartes, neumáticos, membrana ni residuos domiciliarios.
+        </div>
       </section>
     </div>
 
@@ -596,12 +648,20 @@
       }
 
       const cant = Math.max(1, parseInt(cantidadInput.value, 10) || 1);
-      const total = seleccionado.precio * cant;
+      const esVolquete = seleccionado.id.startsWith("volquete");
 
-      priceValueEl.textContent = formatearPesos(total);
-      priceDetailEl.textContent = cant > 1
-        ? `${cant} unidades x ${formatearPesos(seleccionado.precio)} c/u • ${seleccionado.detalle}`
-        : seleccionado.detalle;
+      if (esVolquete && cant >= 3) {
+        priceValueEl.textContent = "Consultar descuento por privado";
+        priceValueEl.classList.add("discount-active");
+        priceDetailEl.textContent = `Tarifa lista: ${formatearPesos(seleccionado.precio)} c/u • Aplica descuento por ${cant} volquetes`;
+      } else {
+        const total = seleccionado.precio * cant;
+        priceValueEl.textContent = formatearPesos(total);
+        priceValueEl.classList.remove("discount-active");
+        priceDetailEl.textContent = cant > 1
+          ? `${cant} unidades x ${formatearPesos(seleccionado.precio)} c/u • ${seleccionado.detalle}`
+          : seleccionado.detalle;
+      }
     }
 
     function poblarTarifas(data) {
@@ -650,15 +710,22 @@
       const cant = Math.max(1, parseInt(cantidadInput.value, 10) || 1);
       const seleccionado = tarifasData.find(t => t.id === tarifaSelect.value);
       const servicioTexto = seleccionado ? seleccionado.servicio : "";
-      const precioTotalTexto = seleccionado ? formatearPesos(seleccionado.precio * cant) : "";
+      const esVolquete = seleccionado && seleccionado.id.startsWith("volquete");
       const detalle = document.getElementById("detalle").value.trim();
+
+      let tarifaTexto = "";
+      if (seleccionado) {
+        tarifaTexto = (esVolquete && cant >= 3)
+          ? `A consultar (aplica descuento por ${cant} volquetes - lista ${formatearPesos(seleccionado.precio)} c/u)`
+          : formatearPesos(seleccionado.precio * cant);
+      }
 
       let mensaje = `Hola *LAM Luján*, les hago una consulta desde la web:%0A%0A`;
       mensaje += `*Nombre:* ${encodeURIComponent(nombre)}%0A`;
       mensaje += `*Tel:* ${encodeURIComponent(telefono)}%0A`;
       mensaje += `*Servicio:* ${encodeURIComponent(servicioTexto)}%0A`;
       mensaje += `*Cantidad:* ${cant}%0A`;
-      mensaje += `*Tarifa web:* ${encodeURIComponent(precioTotalTexto)}%0A`;
+      mensaje += `*Tarifa:* ${encodeURIComponent(tarifaTexto)}%0A`;
       mensaje += `*Dirección:* ${encodeURIComponent(direccion)}%0A`;
       if (detalle) {
         mensaje += `*Detalle:* ${encodeURIComponent(detalle)}%0A`;
