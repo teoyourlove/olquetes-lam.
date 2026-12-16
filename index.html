@@ -27,6 +27,10 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       background-color: var(--bg);
@@ -77,7 +81,7 @@
     /* Direct Call Buttons */
     .contact-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 0.85rem;
     }
 
@@ -89,7 +93,7 @@
       padding: 0.9rem 1.2rem;
       border-radius: var(--radius);
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       text-decoration: none;
       transition: transform 0.12s ease, background-color 0.15s ease;
       cursor: pointer;
@@ -215,6 +219,36 @@
       color: var(--muted);
     }
 
+    /* Quick Filter Pills */
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .pill-btn {
+      background-color: #f4f5f7;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--dark);
+    }
+
+    .pill-btn.active {
+      background-color: var(--dark);
+      color: #ffffff;
+      border-color: var(--dark);
+    }
+
     /* Form */
     .form-card {
       margin-bottom: 1.5rem;
@@ -227,8 +261,15 @@
       margin-bottom: 1rem;
     }
 
+    .form-grid-service {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 1rem;
+      grid-column: 1 / -1;
+    }
+
     @media (max-width: 600px) {
-      .form-grid {
+      .form-grid, .form-grid-service {
         grid-template-columns: 1fr;
       }
     }
@@ -269,7 +310,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 85px;
+      min-height: 80px;
     }
 
     /* Price Estimate Box */
@@ -301,7 +342,7 @@
     }
 
     .price-box-value {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: var(--dark);
     }
@@ -352,12 +393,37 @@
       border: 0;
     }
 
+    /* Floating WhatsApp Button */
+    .wa-float {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background-color: var(--whatsapp);
+      color: #ffffff;
+      padding: 0.75rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      z-index: 99;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .wa-float:hover {
+      background-color: var(--whatsapp-hover);
+      transform: translateY(-2px);
+    }
+
     /* Footer */
     footer {
       background-color: var(--dark);
       color: #98a2b3;
       text-align: center;
-      padding: 1.5rem 1.25rem;
+      padding: 1.5rem 1.25rem 4.5rem;
       font-size: 0.88rem;
     }
 
@@ -373,21 +439,89 @@
       <div class="badge">Luján y alrededores • Atención directa</div>
       <h1>Volquetes y Baños Químicos LAM</h1>
       <p class="hero-sub">
-        Alquiler, entrega y retiro de volquetes y baños químicos para obras, piletas, countries, eventos y particulares. Coordinación rápida y cumplimiento en horario.
+        Alquiler, entrega y retiro de volquetes y baños químicos para obras, piletas, countries y particulares. Coordinación rápida y cumplimiento en horario.
       </p>
 
       <div class="contact-strip">
         <a href="tel:+542323535049" class="btn btn-primary">
-          📞 Llamar (Luciano): 02323 53-5049
+          📞 Luciano: 02323 53-5049
         </a>
         <a href="tel:+542323617743" class="btn btn-secondary">
-          📞 Llamar (Leo): 02323 61-7743
+          📞 Leo: 02323 61-7743
+        </a>
+        <a href="#consulta" class="btn btn-secondary">
+          💰 Ver tarifas y reservar
         </a>
       </div>
     </div>
   </header>
 
   <main class="container">
+
+    <section class="card form-card" id="consulta">
+      <h2>Cotizar y reservar online</h2>
+      <p>Elegí el servicio o zona para ver el valor vigente y enviá tu consulta directa por WhatsApp.</p>
+
+      <div class="quick-pills" id="quickPills">
+        <button type="button" class="pill-btn active" data-target="volquete_estandar">Volquete Estándar</button>
+        <button type="button" class="pill-btn" data-target="volquete_pileta">Volquete Pileta</button>
+        <button type="button" class="pill-btn" data-target="volquete_country">Country cercano</button>
+        <button type="button" class="pill-btn" data-target="bano_quimico">Baño Químico</button>
+      </div>
+
+      <form id="quoteForm">
+        <div class="form-grid">
+          <div class="form-grid-service">
+            <div class="form-group">
+              <label for="tarifaSelect">Servicio y Zona *</label>
+              <select id="tarifaSelect" required>
+                <option value="">Cargando tarifas...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cantidad">Cantidad *</label>
+              <input type="number" id="cantidad" min="1" max="20" value="1" required>
+            </div>
+          </div>
+
+          <div class="price-box" id="priceBox">
+            <div class="price-box-label">
+              Tarifa estimada vigente
+              <small id="priceDetail">Seleccioná una opción para ver el detalle</small>
+            </div>
+            <div class="price-box-value" id="priceValue">—</div>
+          </div>
+
+          <div class="form-group">
+            <label for="nombre">Nombre o Empresa *</label>
+            <input type="text" id="nombre" placeholder="Ej: Juan Pérez" required>
+          </div>
+
+          <div class="form-group">
+            <label for="telefono">Tu teléfono de contacto *</label>
+            <input type="tel" id="telefono" placeholder="Ej: 2323 55-1234" required>
+          </div>
+
+          <div class="form-group full">
+            <label for="direccion">Dirección / Barrio / Lote *</label>
+            <input type="text" id="direccion" placeholder="Ej: San Martín 1200, Luján / Barrio Tres Pinos Lote 45" required>
+          </div>
+
+          <div class="form-group full">
+            <label for="detalle">Detalle adicional (fecha estimada o aclaraciones)</label>
+            <textarea id="detalle" placeholder="Ej: Necesito entrega para el jueves por la mañana..."></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-whatsapp">
+          💬 Enviar consulta por WhatsApp
+        </button>
+        <p class="form-note">
+          ¿Preferís llamar directamente? Comunicate al <strong>02323 53-5049</strong> (Luciano) o al <strong>02323 61-7743</strong> (Leo).
+        </p>
+      </form>
+    </section>
 
     <div class="grid-2">
       <section class="card">
@@ -396,7 +530,7 @@
           Somos una empresa local de <strong>Luján, Provincia de Buenos Aires</strong>, dedicada al transporte de carga, alquiler de volquetes y provisión de baños químicos para clientes particulares, constructoras, countries y comercios.
         </p>
         <p>
-          Trabajamos con atención personalizada y trato directo, asegurando entregas puntuales, higiene garantizada y retiro programado según la necesidad de cada obra o evento.
+          Trabajamos con atención personalizada y trato directo, asegurando entregas puntuales, higiene garantizada y retiro programado según la necesidad de cada obra.
         </p>
       </section>
 
@@ -418,57 +552,6 @@
         </ul>
       </section>
     </div>
-
-    <section class="card form-card" id="consulta">
-      <h2>Cotizar y reservar online</h2>
-      <p>Seleccioná el servicio o zona para ver la tarifa vigente y enviar tu consulta directa por WhatsApp.</p>
-
-      <form id="quoteForm">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="nombre">Nombre o Empresa *</label>
-            <input type="text" id="nombre" placeholder="Ej: Juan Pérez" required>
-          </div>
-
-          <div class="form-group">
-            <label for="telefono">Tu teléfono de contacto *</label>
-            <input type="tel" id="telefono" placeholder="Ej: 2323 55-1234" required>
-          </div>
-
-          <div class="form-group full">
-            <label for="tarifaSelect">Servicio y Zona *</label>
-            <select id="tarifaSelect" required>
-              <option value="">Cargando tarifas...</option>
-            </select>
-          </div>
-
-          <div class="price-box" id="priceBox">
-            <div class="price-box-label">
-              Tarifa vigente
-              <small id="priceDetail">Seleccioná una opción para ver el detalle</small>
-            </div>
-            <div class="price-box-value" id="priceValue">—</div>
-          </div>
-
-          <div class="form-group full">
-            <label for="direccion">Dirección / Barrio / Lote *</label>
-            <input type="text" id="direccion" placeholder="Ej: San Martín 1200, Luján / Barrio Tres Pinos Lote 45" required>
-          </div>
-
-          <div class="form-group full">
-            <label for="detalle">Detalle adicional (fecha estimada, cantidad o aclaraciones)</label>
-            <textarea id="detalle" placeholder="Ej: Necesito 1 volquete y 1 baño químico para el jueves por la mañana..."></textarea>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-whatsapp">
-          💬 Enviar consulta por WhatsApp
-        </button>
-        <p class="form-note">
-          ¿Preferís llamar directamente? Comunicate al <strong>02323 53-5049</strong> (Luciano) o al <strong>02323 61-7743</strong> (Leo).
-        </p>
-      </form>
-    </section>
 
     <section class="card">
       <h2>Contacto y ubicación</h2>
@@ -494,13 +577,17 @@
             title="Ubicación Volquetes y Baños Químicos LAM Luján"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
-            src="https://www.google.com/maps?q=French+708,+Lujan,+Buenos+Aires&output=embed">
+            src="https://www.google.com/maps?q=French+581,+Lujan,+Buenos+Aires&output=embed">
           </iframe>
         </div>
       </div>
     </section>
 
   </main>
+
+  <a href="https://wa.me/5492323535049?text=Hola%20LAM%20Luj%C3%A1n,%20queria%20hacer%20una%20consulta." target="_blank" rel="noopener noreferrer" class="wa-float">
+    💬 WhatsApp directo
+  </a>
 
   <footer>
     <strong>Volquetes y Baños Químicos LAM Luján</strong> • Luján, Buenos Aires • Tel: 02323 53-5049 / 02323 61-7743
@@ -510,11 +597,11 @@
     // Número de Luciano como principal para WhatsApp (549 + 2323 + 535049)
     const WHATSAPP_NUMBER = "5492323535049";
 
-    // Respaldo con los precios vigentes por si se abre el HTML localmente sin servidor
+    // Respaldo con Volquete Estándar en primer lugar
     const FALLBACK_DATA = {
       tarifas: [
-        { id: "volquete_pileta", servicio: "Volquete — Excavación / Pileta (Tierra)", precio: 160000, detalle: "Tarifa especial para tierra de pileta en Luján" },
         { id: "volquete_estandar", servicio: "Volquete — Estándar (Luján)", precio: 170000, detalle: "Escombros, obra o limpieza dentro del radio estándar de Luján" },
+        { id: "volquete_pileta", servicio: "Volquete — Excavación / Pileta (Tierra)", precio: 160000, detalle: "Tarifa especial para tierra de pileta en Luján" },
         { id: "volquete_country", servicio: "Volquete — Country cercano (Luján y alrededores)", precio: 180000, detalle: "Ingreso a barrios cerrados y countries cercanos" },
         { id: "volquete_carlos_keen", servicio: "Volquete — Zona Carlos Keen", precio: 220000, detalle: "Entrega y retiro en Carlos Keen y alrededores" },
         { id: "volquete_tres_pinos", servicio: "Volquete — Barrio Privado Tres Pinos", precio: 240000, detalle: "Entrega y retiro en Villa de Campo Tres Pinos (Ruta 6)" },
@@ -525,8 +612,10 @@
     let tarifasData = [];
 
     const tarifaSelect = document.getElementById("tarifaSelect");
+    const cantidadInput = document.getElementById("cantidad");
     const priceValueEl = document.getElementById("priceValue");
     const priceDetailEl = document.getElementById("priceDetail");
+    const pillButtons = document.querySelectorAll(".pill-btn");
 
     function formatearPesos(valor) {
       return new Intl.NumberFormat("es-AR", {
@@ -534,6 +623,12 @@
         currency: "ARS",
         maximumFractionDigits: 0
       }).format(valor);
+    }
+
+    function sincronizarPills(idActivo) {
+      pillButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-target") === idActivo);
+      });
     }
 
     function actualizarPrecio() {
@@ -544,12 +639,27 @@
         return;
       }
 
-      priceValueEl.textContent = formatearPesos(seleccionado.precio);
-      priceDetailEl.textContent = seleccionado.detalle;
+      const cant = Math.max(1, parseInt(cantidadInput.value, 10) || 1);
+      const total = seleccionado.precio * cant;
+
+      priceValueEl.textContent = formatearPesos(total);
+      priceDetailEl.textContent = cant > 1
+        ? `${cant} unidades x ${formatearPesos(seleccionado.precio)} c/u • ${seleccionado.detalle}`
+        : seleccionado.detalle;
+
+      sincronizarPills(seleccionado.id);
     }
 
     function poblarTarifas(data) {
-      tarifasData = data.tarifas || [];
+      const lista = data.tarifas || [];
+      // Reordena para garantizar que volquete_estandar aparezca primero en el desplegable
+      const idxEstandar = lista.findIndex(t => t.id === "volquete_estandar");
+      if (idxEstandar > 0) {
+        const [estandarItem] = lista.splice(idxEstandar, 1);
+        lista.unshift(estandarItem);
+      }
+
+      tarifasData = lista;
       tarifaSelect.innerHTML = "";
       tarifasData.forEach(item => {
         const opt = document.createElement("option");
@@ -557,6 +667,11 @@
         opt.textContent = `${item.servicio} (${formatearPesos(item.precio)})`;
         tarifaSelect.appendChild(opt);
       });
+
+      if (tarifasData.some(t => t.id === "volquete_estandar")) {
+        tarifaSelect.value = "volquete_estandar";
+      }
+
       actualizarPrecio();
     }
 
@@ -570,6 +685,17 @@
       .catch(() => poblarTarifas(FALLBACK_DATA));
 
     tarifaSelect.addEventListener("change", actualizarPrecio);
+    cantidadInput.addEventListener("input", actualizarPrecio);
+
+    pillButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        if (tarifasData.some(t => t.id === targetId)) {
+          tarifaSelect.value = targetId;
+          actualizarPrecio();
+        }
+      });
+    });
 
     document.getElementById("quoteForm").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -577,16 +703,18 @@
       const nombre = document.getElementById("nombre").value.trim();
       const telefono = document.getElementById("telefono").value.trim();
       const direccion = document.getElementById("direccion").value.trim();
+      const cant = Math.max(1, parseInt(cantidadInput.value, 10) || 1);
       const seleccionado = tarifasData.find(t => t.id === tarifaSelect.value);
       const servicioTexto = seleccionado ? seleccionado.servicio : "";
-      const precioTexto = seleccionado ? formatearPesos(seleccionado.precio) : "";
+      const precioTotalTexto = seleccionado ? formatearPesos(seleccionado.precio * cant) : "";
       const detalle = document.getElementById("detalle").value.trim();
 
       let mensaje = `Hola *LAM Luján*, les hago una consulta desde la web:%0A%0A`;
       mensaje += `*Nombre:* ${encodeURIComponent(nombre)}%0A`;
       mensaje += `*Tel:* ${encodeURIComponent(telefono)}%0A`;
       mensaje += `*Servicio:* ${encodeURIComponent(servicioTexto)}%0A`;
-      mensaje += `*Tarifa web:* ${encodeURIComponent(precioTexto)}%0A`;
+      mensaje += `*Cantidad:* ${cant}%0A`;
+      mensaje += `*Tarifa web:* ${encodeURIComponent(precioTotalTexto)}%0A`;
       mensaje += `*Dirección:* ${encodeURIComponent(direccion)}%0A`;
       if (detalle) {
         mensaje += `*Detalle:* ${encodeURIComponent(detalle)}%0A`;
